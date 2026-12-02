@@ -68,6 +68,9 @@
   let endlessWave = 1;
   let soundEnabled = true;
   let lastTime = 0;
+  let focusMeter = 0;
+  let maxFocus = 300;
+  let isFocused = false;
   let paddle = { x: W / 2 - PADDLE_BASE_W / 2, w: PADDLE_BASE_W, targetX: W / 2, laser: 0, catch: 0, magnet: 0 };
   let balls = [];
   let bricks = [];
@@ -91,6 +94,7 @@
   let runComboMax = 0;
   let shield = 0;
   let scoreMult = 1;
+  let permanentScoreMultiplier = 1.0;
   let scoreMultTimer = 0;
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
@@ -247,11 +251,25 @@
     return out;
   }
 
-  function spawnParticles(x, y, color, count = 10) {
+  function spawnParticles(x, y, color, count = 10, brickType = 'normal') {
+    const colorMap = {
+      normal: color,
+      explosive: '#fff',
+      moving: '#53d7ff',
+      healing: '#7fe7ff',
+      pierce: '#b388ff',
+      stubborn: '#ffcc5c'
+    };
+    const particleColor = colorMap[brickType] || color;
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = 40 + Math.random() * 180;
-      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.35 + Math.random() * 0.45, max: 0.8, size: 2 + Math.random() * 3, color });
+      const size = 2 + Math.random() * 3;
+      let life;
+      if (brickType === 'healing') life = 0.5 + Math.random() * 0.5;
+      else if (brickType === 'stubborn') life = 0.2 + Math.random() * 0.3;
+      else life = 0.35 + Math.random() * 0.45;
+      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life, max: life + 0.2, size, color: particleColor });
     }
   }
 
@@ -438,20 +456,39 @@
     awardScore(brick.scoreValue);
     addCombo();
     P.onBrickBroken();
-    spawnParticles(brick.x + brick.w / 2, brick.y + brick.h / 2, brick.color.fill, 12);
+    // Typ-specifika partiklar vid destruction
+    let particleColor = brick.color.fill;
+    if (brick.type === 'explosive') particleColor = '#fff';
+    else if (brick.type === 'moving') particleColor = '#53d7ff';
+    else if (brick.type === 'healing') particleColor = '#7fe7ff';
+    else if (brick.type === 'pierce') particleColor = '#b388ff';
+    else if (brick.type === 'stubborn') particleColor = '#ffcc5c';
+    spawnParticles(brick.x + brick.w / 2, brick.y + brick.h / 2, particleColor, 16, brick.type);
     maybeSpawnPowerUp(brick);
     // Varje brické har chans att droppa en random rarity (Common → Legendary/Mythic)
     if (Math.random() < 0.1 + P.getUpgradeEffect('luckyDrops') * 0.05) P.addLoot(1);
     sfx(causeExplosion ? 'explode' : 'brick');
     if (brick.type === 'explosive') explodeAt(brick);
+    
+    // Extra partikelburst för vissa typer
+    if (brick.type === 'stubborn') {
+      for (let i = 0; i < 8; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 50 + Math.random() * 100;
+        particles.push({ x: brick.x + brick.w / 2, y: brick.y + brick.h / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5 + Math.random() * 0.5, max: 1, size: 3, color: '#ffcc5c' });
+      }
+    }
   }
 
   function damageBrick(brick) {
     if (!brick.alive) return;
-    if (brick.unbreakable) { spawnParticles(brick.x + brick.w / 2, brick.y + brick.h / 2, '#fff1a8', 4); sfx('wall'); return; }
+    if (brick.unbreakable) { spawnParticles(brick.x + brick.w / 2, brick.y + brick.h / 2, '#fff1a8', 4, brick.type); sfx('wall'); return; }
     brick.hp -= 1;
+    brick.hitFlash = 0.3; // Temporary flash duration
+    // Focus gain from healing bricks
+    if (brick.type === 'healing') focusMeter = Math.min(maxFocus, focusMeter + 20);
     if (brick.hp <= 0) destroyBrick(brick);
-    else { awardScore(15); spawnParticles(brick.x + brick.w / 2, brick.y + brick.h / 2, brick.color.stroke, 4); sfx('wall'); }
+    else { awardScore(15); spawnParticles(brick.x + brick.w / 2, brick.y + brick.h / 2, brick.color.stroke, 4, brick.type); sfx('wall'); }
   }
 
   function explodeAt(src) {
@@ -586,8 +623,11 @@
         comboSafePoints[lastSafePoint] = combo;
         lastSafePoint = (lastSafePoint + 1) % 3;
         score += Math.floor(combo * 10);
+        comboFlash = 0.4; // Combo flash duration
         updateHUD();
     }
+    // Combo visuell feedback
+    if (comboFlash > 0) { comboFlash = Math.max(0, comboFlash - dt); }
     // Powerup combo system
     let comboPowerupCount = 0;
     const powerupTypes = [];
@@ -597,6 +637,8 @@
     if (comboPowerupCount >= 2) { score += 500; updateHUD(); }
     if (scoreMultTimer > 0) { scoreMultTimer -= dt; if (scoreMultTimer <= 0) { scoreMult = 1; updateHUD(); } }
     if (paddle.magnet > 0) paddle.magnet = Math.max(0, paddle.magnet - dt);
+    if (isFocused && focusMeter > 0) focusMeter -= dt * 1.5;
+    else if (focusMeter > 0) focusMeter = Math.max(0, focusMeter - dt);
     shake = Math.max(0, shake - dt);
 
     // paddle
@@ -801,7 +843,13 @@
     for (const brick of bricks) {
       if (!brick.alive) continue;
       ctx.save();
-      ctx.globalAlpha = 0.95;
+      // Hit flash animation
+      if (brick.hitFlash > 0) {
+        brick.hitFlash = Math.max(0, brick.hitFlash - dt);
+        ctx.globalAlpha = 0.95 + brick.hitFlash * 0.5;
+      } else {
+        ctx.globalAlpha = 0.95;
+      }
       roundRect(brick.x, brick.y, brick.w, brick.h, 6, brick.color.fill, 'rgba(255,255,255,0.22)');
       ctx.globalAlpha = 0.22; ctx.fillStyle = '#fff'; ctx.fillRect(brick.x + 4, brick.y + 3, brick.w - 8, 4);
       if (brick.type === 'gold') {
@@ -812,6 +860,18 @@
       }
       if (brick.type === 'explosive') {
         ctx.globalAlpha = 0.9; ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('X', brick.x + brick.w / 2, brick.y + brick.h / 2 + 1);
+      }
+      // Brick type indicator small markers
+      if (brick.type === 'moving') {
+        ctx.globalAlpha = 0.7; ctx.strokeStyle = '#53d7ff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(brick.x + brick.w - 6, brick.y + 6, 3, 0, Math.PI * 2); ctx.stroke();
+      } else if (brick.type === 'healing') {
+        ctx.globalAlpha = 0.7; ctx.fillStyle = '#7fe7ff'; ctx.beginPath(); ctx.arc(brick.x + brick.w - 6, brick.y + 6, 3, 0, Math.PI * 2); ctx.fill();
+      } else if (brick.type === 'pierce') {
+        ctx.globalAlpha = 0.7; ctx.strokeStyle = '#b388ff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(brick.x + brick.w - 6, brick.y + 6); ctx.lineTo(brick.x + brick.w - 2, brick.y + 12); ctx.lineTo(brick.x + brick.w - 2, brick.y); ctx.stroke();
+      } else if (brick.type === 'stubborn') {
+        ctx.globalAlpha = 0.7; ctx.fillStyle = '#ffcc5c'; ctx.fillRect(brick.x + brick.w - 6, brick.y + 3, 5, brick.h);
       }
       ctx.restore();
     }

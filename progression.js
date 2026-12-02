@@ -444,6 +444,7 @@
     el('coinText').textContent = `${save.coins} coins`;
     el('coinsHud').textContent = String(save.coins);
     el('starsHud').textContent = `${totalStars()}/${LEVELS.length * 3}`;
+    el('focusHud').textContent = `${Math.round(focusMeter)} Focus`;
     const allQ = [...save.quests.active, ...save.quests.daily, ...save.quests.weekly];
     const completed = allQ.filter(q => q.done).length;
     el('questsHud').textContent = `${completed}/${allQ.length}`;
