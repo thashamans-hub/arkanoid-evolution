@@ -7,19 +7,23 @@ En proffsig, webbaserad Arkanoid-klon inspirerad av klassiska arkadspel – bygg
 ## Highlights
 
 - **Kampanj**: 32 banor, 8 världar, bossar, stjärnor (1–3), story/map-noder.
-- **Modes**: Kampanj, Endless/Void, **Daily Challenge** (seedad), **Boss Rush**.
-- **Progression**: XP, nivå, coins, quests (aktiva/dagliga/veckans), achievements.
-- **Loot & Items**: Common/Rare/Epic/Legendary/Mythic, 3 utrustningsslots, set-bonus.
-- **Crafting**: smält items till material och crafta nya.
-- **Kosmetik**: upplåsbara paddelskins.
-- **Powerups**: W, M, S, L, F, C, P (Pierce), B (Fireball), T (Magnet), H (Shield), X (2X Score).
-- **QoL**: ljud/musik, CRT, reduced motion, export/import save, lokal leaderboard, mobilkontroller, pausmeny, HUD-effekter.
+- **Endless / Void Mode**: procedurgenererade vågor, skalande svårighet, lokala rekord.
+- **Daily Challenge**: Seedad utmaning per dag, engångsbelöning.
+- **Boss Rush**: Möt bossarna i raden. Få loot och ära.
+- **Progression**: XP, nivå, quests (aktiva/dagliga/veckans), achievements.
+- **Loot & Items**: Common, Rare, Epic, Legendary, Mythic, 3 utrustningsslots, set-bonus.
+- **Crafting**: Smält items till material och crafta nya.
+- **Kosmetik**: Upplåsbara paddelskins.
+- **Powerups**: W, M, S, L, F (Laser), T (Magnet), C (Pierce), X (2X Score).
+- **QoL**: ljud/musik, CRT-toggle, reduced motion, export/import save, lokal leaderboard, mobilkontroller, pausmeny, HUD-effekter.
+- **Save-system**: 3 spelslots med separat progression.
+- **Pussel-läge**: Pre-set utmaningar med unika mål.
 
 ## Kontroll
 
 - **Mus / Touch / ← → / A D**: flytta paddel
 - **Space / klick / LAUNCH**: skjut boll / laser
-- **P**: pausa (resume/restart/quit)
+- **P**: pausa (öppnar meny: Fortsätt, Starta om, Avsluta)
 - **Mobil**: on-screen knappar
 
 ## Kör lokalt
@@ -35,15 +39,24 @@ python -m http.server 8080
 
 ## Deploy på Render (Static Site)
 
-1. Pusha repot till GitHub.
-2. Render → **New** → **Static Site**.
-3. Inställningar:
-   - **Root Directory**: `arkanoid`
-   - **Build Command**: *(tomt)*
-   - **Publish Directory**: `.`
-4. Deploy.
+1. Gå till [Render](https://dashboard.render.com/) och skapa ny **Static Site**.
+2. Välj repo: `thashamans-hub/arkanoid-evolution`.
+3. **Build Command**: *(tom)*
+4. **Publish Directory**: `.`
+5. Klicka **Create Static Site**.
 
-Blueprint finns i `render.yaml`.
+Din länk blir: `https://arkanoid-evolution.onrender.com`
+
+## Deploy på Netlify
+
+1. Gå till [netlify.com/drop](https://netlify.com/drop) eller **[New Site → Deploy from Git](https://app.netlify.com/drop)**.
+2. Dra mappen `arkanoid/` och släpp på sidan.
+3. Eller: **New Site → Deploy from Git** → Välj repo: `thashamans-hub/arkanoid-evolution`.
+4. **Build Command**: *(tom)*
+5. **Publish Directory**: `.`
+6. Deployera.
+
+Din länk blir: `https://arkanoid-evolution.netlify.app` (eller `gaggo-projects.netlify.app` om du delar platsen).
 
 ## Projektstruktur
 
@@ -51,10 +64,10 @@ Blueprint finns i `render.yaml`.
 - `style.css` – stil/CRT/responsivitet
 - `data.js` – banor, items, quests, achievements
 - `progression.js` – save, progression, loot, crafting, settings
-- `game.js` – spelmotor, fysik, AI/fiender, rendering
+- `game.js` – spelmotor, fysik, rendering
 - `MEGA_PLAN.md` – plan och genomförande
 - `REQUIREMENTS.md` – krav/deploy
 
 ## Save-data
 
-Sparas i `localStorage`. Export/import finns i **Stats & Settings**.
+Sparas i `localStorage`. 3 profiler finns tillgängliga. Export/import finns i meny.

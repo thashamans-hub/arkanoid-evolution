@@ -581,6 +581,13 @@
     if (state !== 'playing') { updateParticles(dt); return; }
 
     if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) { combo = 0; updateHUD(); } }
+    // Powerup combo system
+    let comboPowerupCount = 0;
+    const powerupTypes = [];
+    for (const p of powerUps) { if (!p.collected) { powerupTypes.push(p.type); } }
+    const uniqueTypes = [...new Set(powerupTypes)];
+    if (uniqueTypes.length >= 2) { comboPowerupCount = 2; }
+    if (comboPowerupCount >= 2) { score += 500; updateHUD(); }
     if (scoreMultTimer > 0) { scoreMultTimer -= dt; if (scoreMultTimer <= 0) { scoreMult = 1; updateHUD(); } }
     if (paddle.magnet > 0) paddle.magnet = Math.max(0, paddle.magnet - dt);
     shake = Math.max(0, shake - dt);

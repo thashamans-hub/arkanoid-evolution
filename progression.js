@@ -33,6 +33,12 @@
       weekly: { key: weekKey(), stats: { levelsCleared: 0, starsEarned: 0 } },
       quests: { active: [], daily: [], weekly: [], seq: 1 },
       achievements: {},
+      saveSlot: 1,
+      saves: [
+        { slot: 1, world: 1, level: 1, score: 0, xp: 0, coins: 0, unlockedWorlds: [1], stars: {} },
+        { slot: 2, world: 1, level: 1, score: 0, xp: 0, coins: 0, unlockedWorlds: [1], stars: {} },
+        { slot: 3, world: 1, level: 1, score: 0, xp: 0, coins: 0, unlockedWorlds: [1], stars: {} }
+      ],
       inventory: [],
       equipment: { core: null, mod: null, aura: null },
       materials: 0,
