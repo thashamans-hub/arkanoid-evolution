@@ -148,7 +148,16 @@
             <h2>Items</h2>
             <p class="muted">Utrustning loot, smäl till material, crafta nya items och lås upp kosmetik. Rariteter: Common, Rare, Epic, Legendary, Mythic.</p>
           </div>
-          <div id="craftBar" class="card"></div>
+          <div id="craftBar" class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Crafting</div>
+                <div class="card-sub">Material: <strong style="color:var(--amber)">0</strong> Craft kostar 20</div>
+              </div>
+              <button class="btn small-btn primary" id="craftBtn" type="button">Crafta item</button>
+            </div>
+            <div class="card-sub">Smält items till material. Craft ger slumpitem med chans till bättre rarity.</div>
+          </div>
           <div class="card-sub" style="font-weight:700;color:var(--text);margin:10px 2px 4px;">Utrustning</div>
           <div id="equipList" class="shop-list"></div>
           <div class="card-sub" style="font-weight:700;color:var(--text);margin:10px 2px 4px;">Kosmetik</div>
