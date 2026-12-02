@@ -416,7 +416,7 @@
 
   function awardScore(base) {
     const fx = P.getItemEffects();
-    const mult = Math.max(1, 1 + Math.floor(combo / 4) * 0.25) * (1 + (fx.scoreBoost || 0)) * scoreMult;
+    const mult = Math.max(1, 1 + Math.floor(combo / 4) * 0.25) * (1 + (fx.scoreBoost || 0)) * permanentScoreMultiplier * scoreMult;
     const gained = Math.floor(base * mult);
     score += gained;
     runScore += gained;
@@ -581,6 +581,13 @@
     if (state !== 'playing') { updateParticles(dt); return; }
 
     if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) { combo = 0; updateHUD(); } }
+    // Combo med checkpoints
+    if (combo > comboSafePoints[lastSafePoint]) {
+        comboSafePoints[lastSafePoint] = combo;
+        lastSafePoint = (lastSafePoint + 1) % 3;
+        score += Math.floor(combo * 10);
+        updateHUD();
+    }
     // Powerup combo system
     let comboPowerupCount = 0;
     const powerupTypes = [];

@@ -45,6 +45,14 @@
       cosmetics: { owned: ['default'], equipped: 'default' },
       endless: { bestWave: 0, bestScore: 0 },
       dailyChallenge: { key: dayKey(), completed: false, bestScore: 0 },
+      permanentProgression: {
+        paddleStartSize: 1,
+        extraStartLives: 0,
+        focusChance: 0.1,
+        permanentMultiplier: 1.0,
+        unlockedPaddles: ['default'],
+        unlockedBalls: ['default']
+      },
       settings: { sfx: true, music: false, crt: false, reducedMotion: false },
       leaderboard: [],
     };

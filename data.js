@@ -99,7 +99,15 @@
     { id:'legendary_find', name:'Legendarisk', desc:'Hitta ett legendariskt eller mytiskt item.', check:s=> (s.inventory||[]).some(i=>i.rarity==='legendary'||i.rarity==='mythic') || Object.values(s.equipment||{}).some(i=>i&& (i.rarity==='legendary'||i.rarity==='mythic')) },
   ];
 
-  const RARITIES = {
+  
+  const BRICK_TYPES = [
+    { id: "common", name: "Vanlig", color: "#9fb0c9", actions: [], hp: 1, points: 10 },
+    { id: "moving", name: "Flyttande", color: "#53d7ff", actions: ["moveHorizontal"], hp: 1, points: 15, moveSpeed: 20 },
+    { id: "explosive", name: "Exploderande", color: "#ff5f6d", actions: ["explodeOnDestroy"], hp: 1, points: 20, explodeRadius: 40 },
+    { id: "healing", name: "Healing", color: "#7fe7ff", actions: ["restoreFocus"], hp: 1, points: 10, restoreAmount: 20 },
+    { id: "pierce", name: "Genomtränglig", color: "#b388ff", actions: ["pierce"], hp: 1, points: 12 },
+    { id: "stubborn", name: "Styv", color: "#ffcc5c", actions: ["extraPoints"], hp: 2, points: 25, extraMultiplier: 1.5 },
+  ];const RARITIES = {
     common:    { name:'Common',    color:'#9fb0c9', weight:58, mult:1.0 },
     rare:      { name:'Rare',      color:'#53d7ff', weight:25, mult:1.5 },
     epic:      { name:'Epic',      color:'#b388ff', weight:12, mult:2.2 },
@@ -107,7 +115,29 @@
     mythic:    { name:'Mythic',    color:'#ff5fd7', weight:1,  mult:5.0 },
   };
 
-  const ITEM_POOL = [
+  
+// Unlockable content
+const UNLOCKABLES = {
+    paddles: [
+        { id: "default", name: "Standard", cost: 0, bought: true },
+        { id: "steel", name: "Stålpaddel", cost: 5000, bought: false },
+        { id: "laser", name: "Laserpaddel", cost: 3000, bought: false },
+        { id: "wider", name: "Bredare", cost: 2000, bought: false },
+        { id: "flame", name: "Flampaddel", cost: 7000, bought: false }
+    ],
+    balls: [
+        { id: "default", name: "Standardboll", cost: 0, bought: true },
+        { id: "fast", name: "Snabnboll", cost: 4000, bought: false },
+        { id: "slow", name: "Långsamboll", cost: 2000, bought: false },
+        { id: "pierce", name: "Genomträngningsboll", cost: 3500, bought: false }
+    ],
+    effects: [
+        { id: "none", name: "Ingen effekt", cost: 0, bought: true },
+        { id: "trail", name: "Spår-effekt", cost: 2500, bought: false },
+        { id: "glow", name: "Glöde", cost: 3500, bought: false }
+    ]
+};
+const ITEM_POOL = [
     { id:'core_paddle', name:'Paddelkärna', slot:'core', stat:'paddleWidth', base:6, desc:'+paddelbredd' },
     { id:'core_ball', name:'Bollmotor', slot:'core', stat:'ballSpeed', base:-0.03, desc:'långsammare bollstart', format:'pctInv' },
     { id:'core_life', name:'Hjärtsköld', slot:'core', stat:'startLives', base:1, desc:'+startliv' },
