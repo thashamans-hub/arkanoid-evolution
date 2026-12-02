@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arkanoid Clone – Progression</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+  <main class="app">
+    <header class="hero">
+      <p class="eyebrow">RETRO ARCADE TRIBUTE</p>
+      <h1>ARKANOID<span>EVOLUTION</span></h1>
+      <p class="lede">Bryt block, klara quests, levla upp och lås upp nya banor och uppgraderingar.</p>
+    </header>
+
+    <section class="profile-bar" aria-label="Spelarprofil">
+      <div class="profile-card">
+        <div class="profile-main">
+          <span class="label">Spelarnivå</span>
+          <strong id="playerLevel">1</strong>
+        </div>
+        <div class="xp-wrap">
+          <div class="xp-meta"><span id="xpText">0 / 100 XP</span><span id="coinText">0 coins</span></div>
+          <div class="xp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="xp-fill" id="xpFill"></div></div>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="mini-stat"><span class="label">Coins</span><strong id="coinsHud">0</strong></div>
+        <div class="mini-stat"><span class="label">Stjärnor</span><strong id="starsHud">0</strong></div>
+        <div class="mini-stat"><span class="label">Quests</span><strong id="questsHud">0/3</strong></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="game-shell" aria-label="Arkanoid-spel">
+        <div class="hud" aria-live="polite">
+          <div class="hud-card"><span class="label">Poäng</span><strong id="score">0</strong></div>
+          <div class="hud-card"><span class="label">Liv</span><strong id="lives">3</strong></div>
+          <div class="hud-card"><span class="label">Bana</span><strong id="level">1</strong></div>
+          <div class="hud-card"><span class="label">Combo/FX</span><strong id="combo">x1</strong></div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="game" width="800" height="600" aria-label="Spelplan" role="img"></canvas>
+        <div class="crt" id="crtOverlay" aria-hidden="true"></div>
+          <div class="overlay" id="overlay">
+            <div class="overlay-card">
+              <p class="overlay-kicker" id="overlayKicker">REDO?</p>
+              <h2 id="overlayTitle">ARKANOID</h2>
+              <p id="overlayText">Välj en bana i kampanjen eller starta snabbt. Bryt block, samla coins och klara quests.</p>
+              <div id="overlayRewards" class="overlay-rewards" aria-live="polite"></div>
+              <div class="overlay-actions">
+                <button id="startBtn" class="btn primary" type="button">Starta bana</button>
+                <button id="resumeBtn" class="btn primary" type="button" hidden>Fortsätt</button>
+                <button id="restartBtn" class="btn" type="button" hidden>Starta om</button>
+                <button id="quitBtn" class="btn" type="button" hidden>Avsluta</button>
+                <button id="soundBtn" class="btn" type="button" aria-pressed="true">Ljud: På</button>
+                <button id="musicBtn" class="btn" type="button" aria-pressed="false">Musik: Av</button>
+              </div>
+              <div class="controls">
+                <div><kbd>←</kbd><kbd>→</kbd> / mus / touch <span>Flytta</span></div>
+                <div><kbd>Space</kbd> / klick <span>Skjut / Laser</span></div>
+                <div><kbd>P</kbd> <span>Paus</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="swatch swatch-cyan"></span>W Bredd</div>
+          <div class="legend-item"><span class="swatch swatch-lime"></span>M Multi</div>
+          <div class="legend-item"><span class="swatch swatch-amber"></span>S Långsam</div>
+          <div class="legend-item"><span class="swatch swatch-pink"></span>L Liv</div>
+          <div class="legend-item"><span class="swatch swatch-red"></span>F Laser</div>
+          <div class="legend-item"><span class="swatch swatch-purple"></span>C Klibb</div>
+          <div class="legend-item"><span class="swatch swatch-cyan"></span>P Pierce</div>
+          <div class="legend-item"><span class="swatch swatch-amber"></span>B Fire</div>
+          <div class="legend-item"><span class="swatch swatch-lime"></span>T Magnet</div>
+          <div class="legend-item"><span class="swatch swatch-pink"></span>H Sköld</div>
+        </div>
+        <div class="mobile-controls" aria-label="Mobilkontroller">
+          <button class="btn mc-btn" id="mcLeft" type="button">◀</button>
+          <button class="btn mc-btn primary" id="mcLaunch" type="button">LAUNCH</button>
+          <button class="btn mc-btn" id="mcRight" type="button">▶</button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Progression">
+        <div class="tabs" role="tablist" aria-label="Paneler">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="campaign">Kampanj</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="quests">Quests</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="shop">Shop</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="items">Items</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="stats">Stats</button>
+        </div>
+
+        <div class="panel active" id="panel-campaign" role="tabpanel">
+          <div class="panel-head">
+            <h2>Kampanj</h2>
+            <p id="campaignSummary" class="muted"></p>
+          </div>
+          <div id="campaignList" class="campaign-list"></div>
+        </div>
+
+        <div class="panel" id="panel-quests" role="tabpanel" hidden>
+          <div class="panel-head">
+            <h2>Quests</h2>
+            <p class="muted">Klara quests för XP och coins. Nya quests dyker upp när du klarar dem.</p>
+          </div>
+          <div id="questList" class="quest-list"></div>
+        </div>
+
+        <div class="panel" id="panel-shop" role="tabpanel" hidden>
+          <div class="panel-head">
+            <h2>Shop</h2>
+            <p class="muted">Köp permanenta uppgraderingar med coins.</p>
+          </div>
+          <div id="shopList" class="shop-list"></div>
+        </div>
+
+        <div class="panel" id="panel-items" role="tabpanel" hidden>
+          <div class="panel-head">
+            <h2>Items</h2>
+            <p class="muted">Utrusta loot, smält till material, crafta nya items och lås upp kosmetik. Rariteter: Common, Rare, Epic, Legendary, Mythic.</p>
+          </div>
+          <div id="craftBar" class="card"></div>
+          <div class="card-sub" style="font-weight:700;color:var(--text);margin:10px 2px 4px;">Utrustning</div>
+          <div id="equipList" class="shop-list"></div>
+          <div class="card-sub" style="font-weight:700;color:var(--text);margin:10px 2px 4px;">Kosmetik</div>
+          <div id="cosmeticList" class="shop-list"></div>
+          <div class="card-sub" style="font-weight:700;color:var(--text);margin:10px 2px 4px;">Inventory</div>
+          <div id="invList" class="shop-list"></div>
+        </div>
+
+        <div class="panel" id="panel-stats" role="tabpanel" hidden>
+          <div class="panel-head">
+            <h2>Stats & Settings</h2>
+            <p class="muted">Progression, inställningar och save-hantering.</p>
+          </div>
+          <div id="settingsList" class="shop-list"></div>
+          <div class="card-sub" style="font-weight:700;color:var(--text);margin:10px 2px 4px;">Statistik</div>
+          <div id="statsList" class="stats-list"></div>
+          <div class="row" style="gap:8px;margin-top:12px;">
+            <button id="exportSaveBtn" class="btn small-btn" type="button">Exportera save</button>
+            <button id="importSaveBtn" class="btn small-btn" type="button">Importera</button>
+          </div>
+          <input id="importSaveFile" type="file" accept="application/json" hidden>
+          <button id="resetSaveBtn" class="btn danger-btn" type="button">Nollställ sparning</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <p>Inspirerad av Taitos Arkanoid (1986). Fristående fan-klon för demo/utbildning.</p>
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="progression.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
