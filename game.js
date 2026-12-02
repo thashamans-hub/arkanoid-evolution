@@ -235,34 +235,50 @@
     const bw = Math.floor((gridW - pad * (cols - 1)) / cols);
     const bh = 22;
     const out = [];
-    // Unika tegelvariationer: slumpmässiga mönster och färgvarianter
-    const brickVariants = ['none','stripes','dots','gradient','edge'];
+    // Rarity-order och vikter för slumpning
+    const RARITY_ORDER = ['common','rare','epic','legendary','mythic'];
+    const RARITY_WEIGHTS = { common: 58, rare: 25, epic: 12, legendary: 4, mythic: 1 };
+    function rollRarity() {
+      let total = 0;
+      for (const r of Object.values(RARITY_WEIGHTS)) total += r;
+      let roll = Math.random() * total;
+      for (const [k, w] of Object.entries(RARITY_WEIGHTS)) { roll -= w; if (roll <= 0) return k; }
+      return 'common';
+    }
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r];
       for (let c = 0; c < cols; c++) {
         const ch = row[c] || '0';
         if (ch === '0') continue;
         let hp = 1, type = 'normal', baseColor = COLORS[Math.min(5, (r % 5) + 1)], scoreValue = 50 + r * 10, unbreakable = false;
+        // Slumpad rarity till varje tegel (Common → Mythic)
+        const rarity = rollRarity();
+        // Räritets-baserad färgton
+        const rarityColors = {
+          common:    '#9fb0c9',
+          rare:      '#53d7ff',
+          epic:      '#b388ff',
+          legendary: '#ffcc5c',
+          mythic:    '#ff5fd7'
+        };
+        // Lätt färgvariation baserad på rarity
+        const colorIntensity = { common: 1, rare: 1.2, epic: 1.3, legendary: 1.5, mythic: 1.7 }[rarity];
+        let colorFill = rarityColors[rarity];
+        // Gör så att legendary/mythete tegelns har guld/rosen färg mer synlig ut
+        if (rarity === 'legendary') colorFill = '#ffd700';
+        else if (rarity === 'mythic') colorFill = '#a020f0';
         // Unikt ID till varje tegel
-        const brickId = `brick_${r}_${c}`;
-        // Slumpmässig typ-variation (behåll grundtypen men lägg till subtila skillnader)
-        const variant = brickVariants[Math.floor(Math.random() * brickVariants.length)];
-        // Lätta färgvariationer (±15% mättnad)
-        const colorVariation = `rgba(${Math.floor((baseColor.fill.slice(1)/255)*100)*255}, ${Math.floor((baseColor.fill.slice(3)/255)*100)*255}, ${Math.floor((baseColor.fill.slice(5)/255)*100)*255}, 1)`.replace(/(\d+)\1/g, (m, p) => Math.max(0, Math.min(255, parseInt(m) + (Math.random() > 0.5 ? 30 : -30))));
-        // Sätt faktisk färg med liten variation
-        let color = { fill: baseColor.fill, stroke: baseColor.stroke };
-        if (variant === 'stripes') { color.fill = `rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},0.8)`; }
-        else if (variant === 'dots') { color.fill = `rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},0.6)`; }
-        else if (variant === 'gradient') { const g = `linear-gradient(90deg, ${baseColor.fill} 0%, rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},0.3) 100%)`; color.fill = g; }
-        else if (variant === 'edge') { color.stroke = `rgba(255,255,255,0.5)`; }
-        // Poängjustering baserad på variant (vissa ser mer "premium" ut)
-        const variantScore = { none: 1, stripes: 1.1, dots: 0.9, gradient: 1.2, edge: 1.05 }[variant];
-        scoreValue = Math.floor((50 + r * 10) * variantScore);
-        if (/[1-5]/.test(ch)) { hp = Number(ch); color.fill = baseColor.fill; scoreValue = Math.floor((40 + hp * 20) * variantScore); }
-        else if (ch === 'S') { hp = 2; color.fill = baseColor.fill; scoreValue = Math.floor(120 * variantScore); }
-        else if (ch === 'G') { hp = 999; color.fill = baseColor.fill; scoreValue = Math.floor(0 * variantScore); unbreakable = true; }
-        else if (ch === 'X') { hp = 1; type = 'explosive'; color.fill = baseColor.fill; scoreValue = Math.floor(90 * variantScore); }
-        out.push({ id: brickId, x: marginX + c * (bw + pad), y: top + r * (bh + pad), w: bw, h: bh, hp, maxHp: hp, type, color, scoreValue, alive: true, unbreakable, variant });
+        const brickId = `brick_${r}_${c}_${rarity}`;
+        // Poängjustering baserad på rarity
+        const rarityMult = { common: 1, rare: 1.2, epic: 1.4, legendary: 1.7, mythic: 2.0 }[rarity];
+        scoreValue = Math.floor((50 + r * 10) * rarityMult);
+        if (/[1-5]/.test(ch)) { hp = Number(ch); scoreValue = Math.floor((40 + hp * 20) * rarityMult); }
+        else if (ch === 'S') { hp = 2; scoreValue = Math.floor(120 * rarityMult); }
+        else if (ch === 'G') { hp = 999; scoreValue = Math.floor(0 * rarityMult); unbreakable = true; }
+        else if (ch === 'X') { hp = 1; type = 'explosive'; scoreValue = Math.floor(90 * rarityMult); }
+        // Lagrings-data för drops
+        const dropChance = { common: 0.05, rare: 0.15, epic: 0.3, legendary: 0.5, mythic: 0.7 }[rarity];
+        out.push({ id: brickId, x: marginX + c * (bw + pad), y: top + r * (bh + pad), w: bw, h: bh, hp, maxHp: hp, type, color: { fill: colorFill, stroke: rarityColors[rarity] }, scoreValue, alive: true, unbreakable, rarity, dropChance });
       }
     }
     return out;
@@ -482,11 +498,25 @@
     else if (brick.type === 'stubborn') particleColor = '#ffcc5c';
     spawnParticles(brick.x + brick.w / 2, brick.y + brick.h / 2, particleColor, 16, brick.type);
     maybeSpawnPowerUp(brick);
-    // Varje brické har chans att droppa en random rarity (Common → Legendary/Mythic)
-    if (Math.random() < 0.1 + P.getUpgradeEffect('luckyDrops') * 0.05) P.addLoot(1);
-    sfx(causeExplosion ? 'explode' : 'brick');
-    if (brick.type === 'explosive') explodeAt(brick);
-    
+    // !! NYT: Slumpmässig rarity-drop baserad på brickans rarity
+    if (brick.rarity && Math.random() < brick.dropChance) {
+      const rarity = brick.rarity;
+      const dropIds = { common: 'i_common', rare: 'i_rare', epic: 'i_epic', legendary: 'i_legendary', mythic: 'i_mythic' };
+      P.addLoot(rarity === 'mythic' ? 1 : 0, 'drop'); // Mythic alltid 1, annars chans
+      // Lägg till item i inventory med rät rarity
+      const itemMap = {
+        common: { id: 'core_coin', name: 'Mynt (Common)', slot: 'core', stat: 'coinBoost', base: 0.05, format: 'pct' },
+        rare:     { id: 'core_coin', name: 'Mynt (Rare)',     slot: 'core', stat: 'coinBoost', base: 0.10, format: 'pct' },
+        epic:     { id: 'core_life', name: 'Hjärtdel (Epic)', slot: 'core', stat: 'startLives', base: 1, desc: '+1 liv' },
+        legendary:{ id: 'core_armor', name: 'Plating (Leg)', slot: 'core', stat: 'shield', base: 2, desc: '+2 sköld/bana' },
+        mythic:   { id: 'aura_score', name: 'Poängruna (Myth)', slot: 'aura', stat: 'scoreBoost', base: 0.15, format: 'pct' }
+      };
+      const item = itemMap[rarity] || itemMap.common;
+      item.rarity = rarity;
+      item.uid = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      save.inventory.push(item);
+      pendingToasts.push(`Loot: ${rarity.charAt(0).toUpperCase() + rarity.slice(1)} item föll!`);
+    }
     // Extra partikelburst för vissa typer
     if (brick.type === 'stubborn') {
       for (let i = 0; i < 8; i++) {
@@ -867,32 +897,16 @@
       } else {
         ctx.globalAlpha = 0.95;
       }
-      // Rita tegel med unikt mönster beroende på variant
-      if (brick.variant === 'stripes') {
-        // Rita horisontella streck
-        ctx.globalAlpha = 0.9; ctx.strokeStyle = brick.color.stroke; ctx.lineWidth = 3;
-        for (let i = 0; i < brick.h; i += 6) {
-          ctx.beginPath(); ctx.moveTo(brick.x, brick.y + i); ctx.lineTo(brick.x + brick.w, brick.y + i); ctx.stroke();
-        }
-      } else if (brick.variant === 'dots') {
-        // Rita prickar i ett mönster
-        ctx.globalAlpha = 0.7; ctx.fillStyle = brick.color.fill;
-        for (let i = 0; i < 5; i++) {
-          const cx = brick.x + Math.random() * brick.w;
-          const cy = brick.y + Math.random() * brick.h;
-          ctx.beginPath(); ctx.arc(cx, cy, 2, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (brick.variant === 'gradient') {
-        // Använd gradientfyllning som redan är satt
-        ctx.globalAlpha = 0.9;
-      } else if (brick.variant === 'edge') {
-        // Tjockare kantstreck
-        ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.roundRect(brick.x + 2, brick.y + 2, brick.w - 4, brick.h - 4, 4); ctx.stroke();
-      }
-      // Grundlig tegelruta oavariant
+      // Rita tegel med unikt mönster beroende på rarity
+      // Använd tegelns rarity-färg som dominerande färg
+      ctx.fillStyle = brick.color.fill;
+      ctx.strokeStyle = brick.color.stroke;
+      ctx.lineWidth = 2;
       roundRect(brick.x, brick.y, brick.w, brick.h, 6, brick.color.fill, 'rgba(255,255,255,0.22)');
       ctx.globalAlpha = 0.22; ctx.fillStyle = '#fff'; ctx.fillRect(brick.x + 4, brick.y + 3, brick.w - 8, 4);
+      // Rita ett litet "R"-tecken i övre vänstra hörnet för att markera rarity
+      const rarityIcons = { common: 'C', rare: 'R', epic: 'E', legendary: 'L', mythic: 'M' };
+      ctx.globalAlpha = 0.8; ctx.fillStyle = '#000'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`│${rarityIcons[brick.rarity] || 'C'}│`, brick.x + 3, brick.y + 11);
       if (brick.type === 'gold') {
         ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(brick.x + 8, brick.y + brick.h - 6); ctx.lineTo(brick.x + brick.w - 8, brick.y + 6); ctx.stroke();
@@ -904,7 +918,7 @@
       }
       // Visar tegel-identifikator i debug-läge (F3)
       if (window.showBrickIds && brick.id) {
-        ctx.globalAlpha = 0.5; ctx.fillStyle = '#00f'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(brick.id.slice(0,6), brick.x + brick.w / 2, brick.y + 12);
+        ctx.globalAlpha = 0.5; ctx.fillStyle = '#00f'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(brick.id.slice(0,8), brick.x + brick.w / 2, brick.y + 12);
       }
       // Brick type indicator small markers
       if (brick.type === 'moving') {
