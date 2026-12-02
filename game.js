@@ -440,7 +440,8 @@
     P.onBrickBroken();
     spawnParticles(brick.x + brick.w / 2, brick.y + brick.h / 2, brick.color.fill, 12);
     maybeSpawnPowerUp(brick);
-    if (Math.random() < 0.025) P.addLoot(1);
+    // Varje brické har chans att droppa en random rarity (Common → Legendary/Mythic)
+    if (Math.random() < 0.1 + P.getUpgradeEffect('luckyDrops') * 0.05) P.addLoot(1);
     sfx(causeExplosion ? 'explode' : 'brick');
     if (brick.type === 'explosive') explodeAt(brick);
   }
