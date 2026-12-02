@@ -235,17 +235,34 @@
     const bw = Math.floor((gridW - pad * (cols - 1)) / cols);
     const bh = 22;
     const out = [];
+    // Unika tegelvariationer: slumpmässiga mönster och färgvarianter
+    const brickVariants = ['none','stripes','dots','gradient','edge'];
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r];
       for (let c = 0; c < cols; c++) {
         const ch = row[c] || '0';
         if (ch === '0') continue;
-        let hp = 1, type = 'normal', color = COLORS[Math.min(5, (r % 5) + 1)], scoreValue = 50 + r * 10, unbreakable = false;
-        if (/[1-5]/.test(ch)) { hp = Number(ch); color = COLORS[hp] || COLORS[1]; scoreValue = 40 + hp * 20; }
-        else if (ch === 'S') { hp = 2; type = 'silver'; color = COLORS.silver; scoreValue = 120; }
-        else if (ch === 'G') { hp = 999; type = 'gold'; color = COLORS.gold; scoreValue = 0; unbreakable = true; }
-        else if (ch === 'X') { hp = 1; type = 'explosive'; color = COLORS.explosive; scoreValue = 90; }
-        out.push({ x: marginX + c * (bw + pad), y: top + r * (bh + pad), w: bw, h: bh, hp, maxHp: hp, type, color, scoreValue, alive: true, unbreakable });
+        let hp = 1, type = 'normal', baseColor = COLORS[Math.min(5, (r % 5) + 1)], scoreValue = 50 + r * 10, unbreakable = false;
+        // Unikt ID till varje tegel
+        const brickId = `brick_${r}_${c}`;
+        // Slumpmässig typ-variation (behåll grundtypen men lägg till subtila skillnader)
+        const variant = brickVariants[Math.floor(Math.random() * brickVariants.length)];
+        // Lätta färgvariationer (±15% mättnad)
+        const colorVariation = `rgba(${Math.floor((baseColor.fill.slice(1)/255)*100)*255}, ${Math.floor((baseColor.fill.slice(3)/255)*100)*255}, ${Math.floor((baseColor.fill.slice(5)/255)*100)*255}, 1)`.replace(/(\d+)\1/g, (m, p) => Math.max(0, Math.min(255, parseInt(m) + (Math.random() > 0.5 ? 30 : -30))));
+        // Sätt faktisk färg med liten variation
+        let color = { fill: baseColor.fill, stroke: baseColor.stroke };
+        if (variant === 'stripes') { color.fill = `rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},0.8)`; }
+        else if (variant === 'dots') { color.fill = `rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},0.6)`; }
+        else if (variant === 'gradient') { const g = `linear-gradient(90deg, ${baseColor.fill} 0%, rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},0.3) 100%)`; color.fill = g; }
+        else if (variant === 'edge') { color.stroke = `rgba(255,255,255,0.5)`; }
+        // Poängjustering baserad på variant (vissa ser mer "premium" ut)
+        const variantScore = { none: 1, stripes: 1.1, dots: 0.9, gradient: 1.2, edge: 1.05 }[variant];
+        scoreValue = Math.floor((50 + r * 10) * variantScore);
+        if (/[1-5]/.test(ch)) { hp = Number(ch); color.fill = baseColor.fill; scoreValue = Math.floor((40 + hp * 20) * variantScore); }
+        else if (ch === 'S') { hp = 2; color.fill = baseColor.fill; scoreValue = Math.floor(120 * variantScore); }
+        else if (ch === 'G') { hp = 999; color.fill = baseColor.fill; scoreValue = Math.floor(0 * variantScore); unbreakable = true; }
+        else if (ch === 'X') { hp = 1; type = 'explosive'; color.fill = baseColor.fill; scoreValue = Math.floor(90 * variantScore); }
+        out.push({ id: brickId, x: marginX + c * (bw + pad), y: top + r * (bh + pad), w: bw, h: bh, hp, maxHp: hp, type, color, scoreValue, alive: true, unbreakable, variant });
       }
     }
     return out;
@@ -850,6 +867,30 @@
       } else {
         ctx.globalAlpha = 0.95;
       }
+      // Rita tegel med unikt mönster beroende på variant
+      if (brick.variant === 'stripes') {
+        // Rita horisontella streck
+        ctx.globalAlpha = 0.9; ctx.strokeStyle = brick.color.stroke; ctx.lineWidth = 3;
+        for (let i = 0; i < brick.h; i += 6) {
+          ctx.beginPath(); ctx.moveTo(brick.x, brick.y + i); ctx.lineTo(brick.x + brick.w, brick.y + i); ctx.stroke();
+        }
+      } else if (brick.variant === 'dots') {
+        // Rita prickar i ett mönster
+        ctx.globalAlpha = 0.7; ctx.fillStyle = brick.color.fill;
+        for (let i = 0; i < 5; i++) {
+          const cx = brick.x + Math.random() * brick.w;
+          const cy = brick.y + Math.random() * brick.h;
+          ctx.beginPath(); ctx.arc(cx, cy, 2, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (brick.variant === 'gradient') {
+        // Använd gradientfyllning som redan är satt
+        ctx.globalAlpha = 0.9;
+      } else if (brick.variant === 'edge') {
+        // Tjockare kantstreck
+        ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.roundRect(brick.x + 2, brick.y + 2, brick.w - 4, brick.h - 4, 4); ctx.stroke();
+      }
+      // Grundlig tegelruta oavariant
       roundRect(brick.x, brick.y, brick.w, brick.h, 6, brick.color.fill, 'rgba(255,255,255,0.22)');
       ctx.globalAlpha = 0.22; ctx.fillStyle = '#fff'; ctx.fillRect(brick.x + 4, brick.y + 3, brick.w - 8, 4);
       if (brick.type === 'gold') {
@@ -860,6 +901,10 @@
       }
       if (brick.type === 'explosive') {
         ctx.globalAlpha = 0.9; ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('X', brick.x + brick.w / 2, brick.y + brick.h / 2 + 1);
+      }
+      // Visar tegel-identifikator i debug-läge (F3)
+      if (window.showBrickIds && brick.id) {
+        ctx.globalAlpha = 0.5; ctx.fillStyle = '#00f'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(brick.id.slice(0,6), brick.x + brick.w / 2, brick.y + 12);
       }
       // Brick type indicator small markers
       if (brick.type === 'moving') {

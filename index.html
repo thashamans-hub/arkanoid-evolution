@@ -3,25 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arkanoid Evolution – Progression</title>
+  <title>Arkanoid Evolution - Progression</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true"></div>
+
   <main class="app">
+    <!-- Huvudheader med titel och statistik -->
     <header class="hero">
       <p class="eyebrow">RETRO ARCADE TRIBUTE</p>
       <h1>ARKANOID<span>EVOLUTION</span></h1>
-      <p class="lede">Bryt block, klara quests, levla upp och lås upp nya banor och uppgraderingar.</p>
+      <p class="lede">Bryt block, klara quests, tjäna coins och lös upp nya banor och uppgraderingar.</p>
     </header>
 
+    <!-- Profilfält med nivå, XP och resurser -->
     <section class="profile-bar" aria-label="Spelarprofil">
       <div class="profile-card">
         <div class="profile-main">
-          <span class="label">Spelarnivå</span>
+          <span class="label">Nivå</span>
           <strong id="playerLevel">1</strong>
         </div>
         <div class="xp-wrap">
@@ -31,29 +34,31 @@
       </div>
       <div class="profile-stats">
         <div class="mini-stat"><span class="label">Coins</span><strong id="coinsHud">0</strong></div>
-        <div class="mini-stat"><span class="label">Stjärnor</span><strong id="starsHud">0</strong></div>
-        <div class="mini-stat"><span class="label">Quests</span><strong id="questsHud">0/3</strong></div>
+        <div class="mini-stat"><span class="label">Stjärtor</span><strong id="starsHud">0</strong></div>
+        <div class="mini-stat"><span class="label">Quests</span><strong id="questsHud">0/5</strong></div>
       </div>
     </section>
 
+    <!-- Huvudlayout: spelarea + sidopanelen -->
     <div class="layout">
+      <!-- Spelarea med canvas och HUD -->
       <section class="game-shell" aria-label="Arkanoid-spel">
         <div class="hud" aria-live="polite">
           <div class="hud-card"><span class="label">Poäng</span><strong id="score">0</strong></div>
           <div class="hud-card"><span class="label">Liv</span><strong id="lives">3</strong></div>
           <div class="hud-card"><span class="label">Bana</span><strong id="level">1</strong></div>
-          <div class="hud-card"><span class="label">Combo/FX</span><strong id="combo">x1</strong><span id="permanentMult" style="font-size:12px;color:var(--muted);display:inline-block;">×1</span>
-    <span id="focusHud" style="font-size:12px;color:var(--muted);margin-left:8px;">0 Focus</span><span id="permanentMult" style="font-size:12px;color:var(--muted);display:inline-block;">×1</span></div>
+          <div class="hud-card"><span class="label">Combo/FX</span><strong id="combo">x1</strong></div>
+          <span id="focusHud" style="font-size:12px;color:var(--muted);margin-left:8px;">0 Focus</span>
         </div>
 
         <div class="canvas-wrap">
           <canvas id="game" width="800" height="600" aria-label="Spelplan" role="img"></canvas>
-        <div class="crt" id="crtOverlay" aria-hidden="true"></div>
+          <div class="crt" id="crtOverlay" aria-hidden="true"></div>
           <div class="overlay" id="overlay">
             <div class="overlay-card">
               <p class="overlay-kicker" id="overlayKicker">REDO?</p>
               <h2 id="overlayTitle">ARKANOID</h2>
-              <p id="overlayText">Välj en bana i kampanjen eller starta snabbt. Bryt block, samla coins och klara quests.</p>
+              <p id="overlayText">Välj en bana i kampanjen eller starta snabbt. Bryt block, samla coins och klara ques-ts.</p>
               <div id="overlayRewards" class="overlay-rewards" aria-live="polite"></div>
               <div class="overlay-actions">
                 <button id="startBtn" class="btn primary" type="button">Starta bana</button>
@@ -64,7 +69,7 @@
                 <button id="musicBtn" class="btn" type="button" aria-pressed="false">Musik: Av</button>
               </div>
               <div class="controls">
-                <div><kbd>←</kbd><kbd>→</kbd> / mus / touch <span>Flytta</span></div>
+                <div><kbd>&larr;</kbd><kbd>&rarr;</kbd> / mus / touch <span>Flytta paddel</span></div>
                 <div><kbd>Space</kbd> / klick <span>Skjut / Laser</span></div>
                 <div><kbd>P</kbd> <span>Paus</span></div>
               </div>
@@ -72,6 +77,7 @@
           </div>
         </div>
 
+        <!-- Legenda över power-ups -->
         <div class="legend">
           <div class="legend-item"><span class="swatch swatch-cyan"></span>W Bredd</div>
           <div class="legend-item"><span class="swatch swatch-lime"></span>M Multi</div>
@@ -84,15 +90,24 @@
           <div class="legend-item"><span class="swatch swatch-lime"></span>T Magnet</div>
           <div class="legend-item"><span class="swatch swatch-pink"></span>H Sköld</div>
         </div>
+
+        <!-- Mobilkontroller -->
         <div class="mobile-controls" aria-label="Mobilkontroller">
-          <button class="btn mc-btn" id="mcLeft" type="button">◀</button>
+          <button class="btn mc-btn" id="mcLeft" type="button">←</button>
           <button class="btn mc-btn primary" id="mcLaunch" type="button">LAUNCH</button>
-          <button class="btn mc-btn" id="mcRight" type="button">▶</button>
+          <button class="btn mc-btn" id="mcRight" type="button">→</button>
         </div>
       </section>
 
+      <!-- Sidanpanel med menyer -->
       <aside class="side-panel" aria-label="Progression">
-        <div class="tabs" role="tablist" aria-label="Paneler">
+        <div class="panel-header">
+          <h2>Progression</h2>
+          <p class="muted">Uppgradera och följ din framgång</p>
+        </div>
+
+        <!-- Flikar för olika menyer -->
+        <div class="tabs" role="tablist" aria-label="Menyer">
           <button class="tab active" role="tab" aria-selected="true" data-tab="campaign">Kampanj</button>
           <button class="tab" role="tab" aria-selected="false" data-tab="quests">Quests</button>
           <button class="tab" role="tab" aria-selected="false" data-tab="shop">Shop</button>
@@ -100,6 +115,7 @@
           <button class="tab" role="tab" aria-selected="false" data-tab="stats">Stats</button>
         </div>
 
+        <!-- Kampanj-flik -->
         <div class="panel active" id="panel-campaign" role="tabpanel">
           <div class="panel-head">
             <h2>Kampanj</h2>
@@ -108,6 +124,7 @@
           <div id="campaignList" class="campaign-list"></div>
         </div>
 
+        <!-- Quests-flik -->
         <div class="panel" id="panel-quests" role="tabpanel" hidden>
           <div class="panel-head">
             <h2>Quests</h2>
@@ -116,6 +133,7 @@
           <div id="questList" class="quest-list"></div>
         </div>
 
+        <!-- Shop-flik -->
         <div class="panel" id="panel-shop" role="tabpanel" hidden>
           <div class="panel-head">
             <h2>Shop</h2>
@@ -124,10 +142,11 @@
           <div id="shopList" class="shop-list"></div>
         </div>
 
+        <!-- Items-flik -->
         <div class="panel" id="panel-items" role="tabpanel" hidden>
           <div class="panel-head">
             <h2>Items</h2>
-            <p class="muted">Utrusta loot, smält till material, crafta nya items och lås upp kosmetik. Rariteter: Common, Rare, Epic, Legendary, Mythic.</p>
+            <p class="muted">Utrustning loot, smäl till material, crafta nya items och lås upp kosmetik. Rariteter: Common, Rare, Epic, Legendary, Mythic.</p>
           </div>
           <div id="craftBar" class="card"></div>
           <div class="card-sub" style="font-weight:700;color:var(--text);margin:10px 2px 4px;">Utrustning</div>
@@ -138,12 +157,13 @@
           <div id="invList" class="shop-list"></div>
         </div>
 
+        <!-- Stats-flik -->
         <div class="panel" id="panel-stats" role="tabpanel" hidden>
           <div class="panel-head">
             <h2>Stats & Settings</h2>
             <p class="muted">Progression, inställningar och save-hantering.</p>
           </div>
-          <div id="settingsList" class="shop-list"></div>
+          <div id="settingsList" class="settings-list"></div>
           <div class="card-sub" style="font-weight:700;color:var(--text);margin:10px 2px 4px;">Statistik</div>
           <div id="statsList" class="stats-list"></div>
           <div class="row" style="gap:8px;margin-top:12px;">
@@ -156,6 +176,7 @@
       </aside>
     </div>
 
+    <!-- Footers -->
     <footer class="footer">
       <p>Inspirerad av Taitos Arkanoid (1986). Fristående fan-klon för demo/utbildning.</p>
     </footer>
