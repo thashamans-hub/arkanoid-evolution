@@ -2,7 +2,7 @@
   'use strict';
 
   const SAVE_KEY = 'arkanoid_evolution_save_v1';
-  const { LEVELS, WORLDS, UPGRADES, QUEST_TEMPLATES, DAILY_TEMPLATES, WEEKLY_TEMPLATES, ACHIEVEMENTS, RARITIES, ITEM_POOL } = window.GameData;
+  const { LEVELS, WORLDS, UPGRADES, QUEST_TEMPLATES, DAILY_TEMPLATES, WEEKLY_TEMPLATES, ACHIEVEMENTS, ACHIEVEMENT_QUEST_TEMPLATES, RARITIES, ITEM_POOL } = window.GameData;
 
   function dayKey(d = new Date()) { return d.toISOString().slice(0, 10); }
   function weekKey(d = new Date()) {
@@ -304,6 +304,8 @@
       case 'dailyScore': return save.daily.stats.scoreEarned;
       case 'weeklyLevels': return save.weekly.stats.levelsCleared;
       case 'weeklyStars': return save.weekly.stats.starsEarned;
+      case 'bossesCleared': return save.stats.bossesCleared || 0;
+      case 'mythicFinds': return ((save.inventory || []).filter(i => i.rarity === 'mythic').length) + Object.values(save.equipment || {}).filter(i => i && i.rarity === 'mythic').length;
       default: return 0;
     }
   }
@@ -343,6 +345,12 @@
         addXp(60); addCoins(40);
         pendingToasts.push(`Achievement: ${a.name} (+60 XP, +40 coins)`);
         changed = true;
+        const achQuest = ACHIEVEMENT_QUEST_TEMPLATES.find(t => t.achievementId === a.id);
+        if (achQuest) {
+          save.quests.active.push(makeQuestFrom([achQuest], save.quests.active, 'active'));
+          save.quests.active = save.quests.active.slice(0, 3);
+          pendingToasts.push(`Ny quest upplåst: ${a.name} – ${achQuest.name}`);
+        }
       }
     }
     maybeUnlockCosmetics();

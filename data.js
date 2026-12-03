@@ -156,5 +156,11 @@ const ITEM_POOL = [
     { id:'aura_storm', name:'Stormögat', slot:'aura', stat:'scoreBoost', base:0.08, desc:'+poäng', format:'pct' },
   ];
 
-  window.GameData = { LEVELS, WORLDS, UPGRADES, QUEST_TEMPLATES, DAILY_TEMPLATES, WEEKLY_TEMPLATES, ACHIEVEMENTS, RARITIES, ITEM_POOL };
+  const ACHIEVEMENT_QUEST_TEMPLATES = [
+    { id:'ach_boss_slayer', achievementId:'boss_slayer', name:'Bosskrossaren', desc:'Besegra {target} bossar totalt.', type:'bossesCleared', targets:[3,5,8], rewardXp:[60,90,140], rewardCoins:[40,60,90] },
+    { id:'ach_combo_10', achievementId:'combo_10', name:'Kombo-kung II', desc:'Nå kombo x{target}.', type:'maxCombo', targets:[20,30,45], rewardXp:[60,90,130], rewardCoins:[30,45,70] },
+    { id:'ach_mythic_find', achievementId:'mythic_find', name:'Mytisk upptäckt', desc:'Hitta {target} mytiska föremål.', type:'mythicFinds', targets:[2,4,6], rewardXp:[80,120,180], rewardCoins:[50,80,120] },
+  ];
+
+  window.GameData = { LEVELS, WORLDS, UPGRADES, QUEST_TEMPLATES, DAILY_TEMPLATES, WEEKLY_TEMPLATES, ACHIEVEMENTS, ACHIEVEMENT_QUEST_TEMPLATES, RARITIES, ITEM_POOL };
 })();
