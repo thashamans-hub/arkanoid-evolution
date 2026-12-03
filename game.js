@@ -317,6 +317,7 @@
       else life = 0.35 + Math.random() * 0.45;
       particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life, max: life + 0.2, size, color: particleColor });
     }
+    if (particles.length > 400) particles.splice(0, particles.length - 400);
   }
 
   function maybeSpawnPowerUp(brick) {
