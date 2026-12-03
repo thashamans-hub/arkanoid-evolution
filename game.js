@@ -76,6 +76,7 @@
   let bricks = [];
   let powerUps = [];
   let particles = [];
+  let ballTrail = [];
   let lasers = [];
   let hazards = [];
   let boss = null;
@@ -686,6 +687,7 @@
       return;
     }
     if (state !== 'playing') { updateParticles(dt); return; }
+    if (ballTrail.length) { for (const t of ballTrail) { t.life -= dt; } ballTrail = ballTrail.filter(t => t.life > 0); }
 
     if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) { combo = 0; updateHUD(); } }
     // Combo med checkpoints
@@ -724,6 +726,7 @@
         continue;
       }
       b.x += b.vx * dt; b.y += b.vy * dt;
+      if (state === 'playing' && !b.stuck) { ballTrail.push({ x: b.x, y: b.y, life: 0.28, color: b.fire > 0 ? '#ffb347' : (b.pierce > 0 ? '#d59cff' : '#53d7ff') }); if (ballTrail.length > 16) ballTrail.shift(); }
       if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); sfx('wall'); }
       if (b.x + b.r > W) { b.x = W - b.r; b.vx = -Math.abs(b.vx); sfx('wall'); }
       if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); sfx('wall'); }
@@ -1099,6 +1102,15 @@
     drawPowerUps();
     drawHazards();
     drawLasers();
+    if (ballTrail.length) {
+      for (const t of ballTrail) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, (t.life / 0.28) * 0.35);
+        ctx.fillStyle = t.color;
+        ctx.beginPath(); ctx.arc(t.x, t.y, BALL_R * 0.7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
     drawPaddle();
     drawBalls();
     drawParticles();
