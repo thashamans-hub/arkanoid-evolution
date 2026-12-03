@@ -89,6 +89,9 @@
   let musicStep = 0;
   let combo = 0;
   let comboTimer = 0;
+  let comboFlash = 0;
+  let comboSafePoints = [0, 0, 0];
+  let lastSafePoint = 0;
   let runScore = 0;
   let runNoLifeLost = true;
   let runComboMax = 0;
@@ -190,10 +193,19 @@
     setOverlay(true,'KAMPANJ','ARKANOID EVOLUTION','Välj en bana i kampanjen eller starta direkt.','Starta bana');
   }
 
+  function getEndlessDifficulty() {
+    const saved = P.save && P.save();
+    const bestWave = (saved && saved.endless && saved.endless.bestWave) || endlessPlayerStats.bestWave || 0;
+    const diff = 1 + (Math.min(endlessWave, 25) / 25) * 0.4 + Math.max(0, bestWave - 5) * 0.04;
+    return { mult: diff };
+  }
+
   function currentBallSpeed() {
     const slow = P.getUpgradeEffect('slowBall');
     const fx = P.getItemEffects();
-    return BASE_BALL_SPEED * (1 - slow) * (1 + (fx.ballSpeed || 0));
+    let sp = BASE_BALL_SPEED * (1 - slow) * (1 + (fx.ballSpeed || 0));
+    if (mode === 'endless') sp *= getEndlessDifficulty().mult;
+    return sp;
   }
 
   function resetBall(stuck = true) {
@@ -350,7 +362,7 @@
     shield = fx.shield || 0;
     scoreMult = 1; scoreMultTimer = 0;
     // Dynamic difficulty tracking
-    endlessPlayerStats = { bestWave: 0, totalScore: 0, gamesPlayed: 0 };
+    endlessPlayerStats = { bestWave: (P.save && P.save().endless && P.save().endless.bestWave) || 0, totalScore: 0, gamesPlayed: 0 };
     loadLevel();
     state = 'playing';
     P.onGameStart();
@@ -368,7 +380,8 @@
   function createBoss(level) {
     if (!level.boss) return null;
     const world = level.world || 1;
-    const hp = 10 + world * 6 + (mode === 'endless' ? endlessWave * 2 : 0);
+    const diff = mode === 'endless' ? getEndlessDifficulty().mult : 1;
+    const hp = Math.floor((10 + world * 6 + (mode === 'endless' ? endlessWave * 2 : 0)) * diff);
     return {
       x: W / 2 - 55, y: 56, w: 110, h: 28, hp, maxHp: hp,
       dir: 1, speed: 70 + world * 18, shootTimer: 1.8, phase: 1, hitCooldown: 0,
@@ -446,6 +459,7 @@
       campaignContinue = false;
       if (mode === 'endless') {
         P.recordEndless(endlessWave, score);
+      recordEndlessStats(score, endlessWave);
         if (P.recordLeaderboard) P.recordLeaderboard('endless', score, endlessWave);
         const msg = [...P.drainToasts(), `Våg ${endlessWave}`, `Poäng ${score}`].filter(Boolean).join(' • ');
         setOverlay(true, 'ENDLESS OVER', 'VOID FALL', `Du nådde våg ${endlessWave} med ${score} poäng.`, 'Kör Endless igen', msg);
@@ -1219,6 +1233,7 @@
 
   P.init();
   applySettings();
+  window.getFocusMeter = () => focusMeter;
   bricks = makeBricks(LEVELS[0]);
   resetBall(true);
   updateHUD();
