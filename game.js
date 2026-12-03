@@ -349,11 +349,20 @@
     paddle.laser = 0; paddle.catch = 0; paddle.magnet = 0;
     shield = fx.shield || 0;
     scoreMult = 1; scoreMultTimer = 0;
+    // Dynamic difficulty tracking
+    endlessPlayerStats = { bestWave: 0, totalScore: 0, gamesPlayed: 0 };
     loadLevel();
     state = 'playing';
     P.onGameStart();
     setOverlay(false, '', '', '');
     updateHUD();
+  }
+
+  // Dynamic difficulty scaling for endless mode
+  let endlessPlayerStats = { bestWave: 0, totalScore: 0, gamesPlayed: 0 };
+  function recordEndlessStats(scoreRun, wave) {
+    endlessPlayerStats.totalScore += scoreRun;
+    if (wave > endlessPlayerStats.bestWave) endlessPlayerStats.bestWave = wave;
   }
 
   function createBoss(level) {
