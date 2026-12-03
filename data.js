@@ -63,7 +63,10 @@
     { id: 'laserAmmo', name: 'Laserpaket', desc: 'Laser-power-up ger fler skott.', max: 2, costs: [130,240], effect: [4,8] },
     { id: 'slowBall', name: 'Stabil boll', desc: 'Bollen startar lite långsammare.', max: 2, costs: [70,150], effect: [0.08,0.15] },
     { id: 'comboHold', name: 'Kombo-fokus', desc: 'Kombo varar längre innan den nollställs.', max: 2, costs: [90,170], effect: [0.8,1.6] },
-    { id: 'luckyDrops', name: 'Tur-dropp', desc: 'Högre chans att power-ups droppar.', max: 2, costs: [110,210], effect: [0.05,0.1] },
+    { id: 'luckyDrops', name: 'Tur-dropp', desc: 'Högre chans att power-ups droppar.', max: 2, costs: [110, 210], effect: [0.05, 0.1] },
+    { id: 'shieldStart', name: 'Startsköld', desc: 'Börja varje bana med sköld.', max: 2, costs: [150, 300], effect: [1, 2] },
+    { id: 'doubleScore', name: 'Dubbelpoäng', desc: 'Dubbelt poäng per träff och combo.', max: 1, costs: [400], effect: [2] },
+    { id: 'magnetStrong', name: 'Magnetsten', desc: 'Större magnetisk dragkraft.', max: 2, costs: [120, 240], effect: [60, 120] },
   ];
 
   const QUEST_TEMPLATES = [

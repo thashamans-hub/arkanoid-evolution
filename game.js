@@ -342,7 +342,8 @@
     campaignContinue = false;
     paddle.w = PADDLE_BASE_W + P.getUpgradeEffect('paddleSize') + (fx.paddleWidth || 0);
     paddle.laser = 0; paddle.catch = 0; paddle.magnet = 0;
-    shield = Math.max(shield, fx.shield || 0);
+    const ush = P.getUpgradeEffect('shieldStart');
+    shield = Math.max(shield, fx.shield || 0, ush || 0);
     loadLevel();
     state = 'playing';
     if (!keepRun) P.onGameStart();
@@ -491,7 +492,7 @@
 
   function awardScore(base) {
     const fx = P.getItemEffects();
-    const mult = Math.max(1, 1 + Math.floor(combo / 4) * 0.25) * (1 + (fx.scoreBoost || 0)) * permanentScoreMultiplier * scoreMult;
+    const mult = Math.max(1, 1 + Math.floor(combo / 4) * 0.25) * (1 + (fx.scoreBoost || 0)) * (1 + (P.getUpgradeEffect('doubleScore') || 0)) * permanentScoreMultiplier * scoreMult;
     const gained = Math.floor(base * mult);
     score += gained;
     runScore += gained;
@@ -884,7 +885,7 @@
     }
 
     // powerups
-    const magnetFx = (P.getItemEffects().magnet || 0) + (paddle.magnet > 0 ? 120 : 0);
+    const magnetFx = (P.getItemEffects().magnet || 0) + (paddle.magnet > 0 ? 120 : 0) + (P.getUpgradeEffect('magnetStrong') || 0);
     for (const p of powerUps) {
       p.y += p.vy * dt;
       if (magnetFx > 0) {
@@ -1212,7 +1213,7 @@
     score=0; runScore=0; combo=0; comboTimer=0; runComboMax=0; runNoLifeLost=true;
     lives = 3 + P.getUpgradeEffect('startLives') + (fx.startLives||0);
     paddle.w = PADDLE_BASE_W + P.getUpgradeEffect('paddleSize') + (fx.paddleWidth||0);
-    paddle.laser=0; paddle.catch=0; paddle.magnet=0; shield=fx.shield||0; scoreMult=1; scoreMultTimer=0;
+    paddle.laser=0; paddle.catch=0; paddle.magnet=0; const _ush = P.getUpgradeEffect('shieldStart'); shield = Math.max(shield, fx.shield || 0, _ush || 0); scoreMult=1; scoreMultTimer=0;
     loadLevel(); state='playing'; P.onGameStart(); setOverlay(false,'','',''); updateHUD();
   }
   function startBossRush() {
@@ -1223,7 +1224,7 @@
     score=0; runScore=0; combo=0; comboTimer=0; runComboMax=0; runNoLifeLost=true;
     lives = 3 + P.getUpgradeEffect('startLives') + (fx.startLives||0);
     paddle.w = PADDLE_BASE_W + P.getUpgradeEffect('paddleSize') + (fx.paddleWidth||0);
-    paddle.laser=0; paddle.catch=0; paddle.magnet=0; shield=fx.shield||0;
+    paddle.laser=0; paddle.catch=0; paddle.magnet=0; const _ush = P.getUpgradeEffect('shieldStart'); shield = Math.max(shield, fx.shield || 0, _ush || 0);
     loadLevel(); state='playing'; P.onGameStart(); setOverlay(false,'','',''); updateHUD();
   }
   window.addEventListener('arkanoid:start-endless', () => startEndless());
