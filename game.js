@@ -753,9 +753,23 @@
       boss.shootTimer -= dt;
       if (boss.shootTimer <= 0) {
         boss.shootTimer = boss.phase === 3 ? 0.7 : boss.phase === 2 ? 1.1 : 1.6;
-        hazards.push({ x: boss.x + boss.w / 2, y: boss.y + boss.h, vy: 180 + boss.phase * 35, r: 6 });
-        if (boss.phase >= 2) hazards.push({ x: boss.x + 18, y: boss.y + boss.h, vy: 170 + boss.phase * 30, r: 5 });
-        if (boss.phase >= 3) hazards.push({ x: boss.x + boss.w - 18, y: boss.y + boss.h, vy: 170 + boss.phase * 30, r: 5 });
+        const baseVy = 180 + boss.phase * 35;
+        if (boss.phase === 1) {
+          // Phase 1: Single shot
+          hazards.push({ x: boss.x + boss.w / 2, y: boss.y + boss.h, vy: baseVy, r: 6 });
+        } else if (boss.phase === 2) {
+          // Phase 2: Aimed + spread (3 bullets)
+          hazards.push({ x: boss.x + boss.w / 2, y: boss.y + boss.h, vy: baseVy, r: 5 });
+          hazards.push({ x: boss.x + 18, y: boss.y + boss.h, vy: baseVy * 0.9, r: 4 });
+          hazards.push({ x: boss.x + boss.w - 18, y: boss.y + boss.h, vy: baseVy * 0.9, r: 4 });
+        } else if (boss.phase === 3) {
+          // Phase 3: Triple shot + charged (faster)
+          hazards.push({ x: boss.x + boss.w / 2, y: boss.y + boss.h, vy: baseVy * 0.85, r: 6 });
+          hazards.push({ x: boss.x + 18, y: boss.y + boss.h, vy: baseVy * 0.8, r: 5 });
+          hazards.push({ x: boss.x + boss.w - 18, y: boss.y + boss.h, vy: baseVy * 0.8, r: 5 });
+          // Charged shot
+          hazards.push({ x: boss.x + boss.w / 2, y: boss.y + boss.h, vy: baseVy * 2.2, r: 8, charged: true });
+        }
         sfx('wall');
       }
       // ball-boss collision
@@ -1005,6 +1019,27 @@
     ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(boss.x, boss.y - 10, boss.w, 5);
     ctx.fillStyle = boss.phase === 3 ? '#ff5f6d' : boss.phase === 2 ? '#ffcc5c' : '#8cff7a';
     ctx.fillRect(boss.x, boss.y - 10, boss.w * Math.max(0, boss.hp / boss.maxHp), 5);
+    // Phase-baserad visuell effekt
+    if (boss.phase === 2) {
+      // Phase 2: Guld glow
+      ctx.save();
+      ctx.shadowColor = '#ffcc5c';
+      ctx.shadowBlur = 20;
+      ctx.strokeStyle = '#ffcc5c';
+      ctx.lineWidth = 3;
+      roundRect(boss.x - 4, boss.y - 4, boss.w + 8, boss.h + 8, 12, 'rgba(255,204,92,0.2)', '#ffcc5c');
+      ctx.restore();
+    }
+    if (boss.phase === 3) {
+      // Phase 3: Röd plasma glow
+      ctx.save();
+      ctx.shadowColor = '#ff2222';
+      ctx.shadowBlur = 40;
+      ctx.strokeStyle = '#ff2222';
+      ctx.lineWidth = 4;
+      roundRect(boss.x - 6, boss.y - 6, boss.w + 12, boss.h + 12, 14, 'rgba(255,34,34,0.25)', '#ff2222');
+      ctx.restore();
+    }
     ctx.restore();
   }
 
