@@ -24,6 +24,10 @@ En proffsig, webbaserad Arkanoid-klon inspirerad av klassiska arkadspel – bygg
 - **Variabla brickor**: 6 olika brickatyper med unika beteenden (flyttande, exploderande, healing, genomtränglig, styv).
 - **Focus-meter**: Resurshantering som långsammare bollen och strategiska drag när den är aktiv.
 - **Powerup-kombos**: Samlar man 2 olika powerups triggers en temporär synergieffekt.
+- **Boss Phase Progression**: Bossen har 3 faser - Phase 1 (single shot), Phase 2 (spread/guld glow), Phase 3 (triple shot + charged, röd plasma).
+- **Dynamic Endless Difficulty**: Bollhastighet och boss-Hp skalar med Void Wave + personligt rekord (bestWave).
+- **Ball Trail**: Partikelförekomst med hastighetsbaserad fade.
+- **Achievement → Quest Chain**: Nya achievements lanskar uppmaningar till nya quests.
 
 ## Kontroll
 
