@@ -78,3 +78,30 @@ Projektet använder inga npm-beroenden för runtime.
 - Uppgrades köps med coins i shoppan
 - Varje upgrade har flera nivåer med stigande kostnad
 - Vissa uppgrades påverkar permanent progression och score multiplier
+## Senaste iterationer (status)
+
+### Boss Phase Progression
+- Bossen har 3 faser baserat på HP: Phase 1 (single shot), Phase 2 (spread shots + guld glow), Phase 3 (triple shot + charged shot + rod plasma glow).
+- Phase 3 ar snabbare och mer aggressiv.
+
+### Dynamic Endless Difficulty
+- Bollhastighet skalar med 1 + (min(wave,25)/25)*0.4 + max(0, bestWave-5)*0.04.
+- Boss-Hp skalar med samma factor i endless mode.
+- Stats sparas i save.endless (bestWave, bestScore).
+
+### Ball Trail
+- Bollar lagar ljusspår (trail) med livslängd 0.28s och hastighetsbaserad alpha.
+
+### Achievement -> Quest Chain
+- Nya achievements kan lansa quests via ACHIEVEMENT_QUEST_TEMPLATES.
+- Quest-typer: bossesCleared, mythicFinds, maxCombo etc.
+
+### Shop Tier 2+ Upgrades
+- shieldStart (Startskold), doubleScore (Dubbelpoang), magnetStrong (Magnetsten).
+
+### Prestanda
+- Partikel-array kapad till 400 element.
+
+### Bugfixar (QA 2026-12-03)
+- focusMeter accessorn la till (window.getFocusMeter) - fixade startkrasch.
+- Combo-state deklarerade (comboFlash, comboSafePoints, lastSafePoint) - fixade runtime-krasch i update().
