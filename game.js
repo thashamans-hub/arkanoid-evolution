@@ -162,6 +162,7 @@
 
   function setOverlay(show, kicker, title, text, btnText = 'Starta bana', rewards = '') {
     ui.overlay.classList.toggle('hidden', !show);
+    ui.overlay.classList.toggle('show', !!show);
     ui.overlayKicker.textContent = kicker;
     ui.overlayTitle.textContent = title;
     ui.overlayText.textContent = text;
